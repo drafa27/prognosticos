@@ -72,12 +72,27 @@ async function refreshPublic() {
   renderPicks(picks);
 }
 async function showApp() {
-  show($("auth-view"), false); show($("app-view"), true); show($("logout-btn"), true);
+  show($("auth-view"), false);
+  show($("app-view"), true);
+  show($("logout-btn"), true);
   $("session-label").textContent = currentUser?.email || "";
-  const { data: profile } = await db.from("profiles").select("role").eq("id", currentUser.id).maybeSingle();
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erro ao consultar perfil:", error);
+  }
+
+  console.log("Perfil recebido:", profile);
+
   const isAdmin = profile?.role === "admin";
   show($("admin-open"), isAdmin);
-  show($("admin-view"), false); show($("picks-section"), false);
+  show($("admin-view"), false);
+  show($("picks-section"), false);
   document.querySelector(".sport-grid").classList.remove("hidden");
 }
 async function showAuth() {
