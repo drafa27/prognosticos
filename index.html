@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10141d">
+  <title>Jogo em Análise</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" id="brand-home"><span class="brand-mark">JA</span> Jogo em Análise</a>
+    <div class="top-actions">
+      <span id="session-label" class="muted small"></span>
+      <button id="logout-btn" class="button button-quiet hidden">Sair</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="setup-notice" class="notice hidden">
+      <h2>Falta ligar a base de dados</h2>
+      <p>Abre <code>app.js</code> e coloca o URL e a chave pública (anon/publishable) do teu projeto Supabase. Depois executa o ficheiro <code>supabase.sql</code> no SQL Editor do Supabase.</p>
+    </section>
+
+    <section id="auth-view" class="auth-layout">
+      <div class="hero">
+        <p class="eyebrow">ANÁLISE DESPORTIVA</p>
+        <h1>Decisões com<br><span>mais contexto.</span></h1>
+        <p class="hero-copy">Consulta análises e prognósticos de futebol e ténis num só lugar.</p>
+        <div class="hero-points">
+          <span>● Análises explicadas</span>
+          <span>● Histórico transparente</span>
+          <span>● Sem promessas de ganhos</span>
+        </div>
+      </div>
+      <div class="panel auth-panel">
+        <div class="tabs">
+          <button class="tab active" data-auth="login">Iniciar sessão</button>
+          <button class="tab" data-auth="signup">Criar conta</button>
+        </div>
+        <form id="auth-form">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" placeholder="tu@email.com" required>
+          <label for="password">Palavra-passe</label>
+          <input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
+          <button id="auth-submit" class="button button-primary full" type="submit">Entrar</button>
+          <p id="auth-message" class="form-message" aria-live="polite"></p>
+        </form>
+        <p class="fineprint">Conteúdo informativo. Não existem prognósticos certos nem garantia de lucro. Joga de forma responsável.</p>
+      </div>
+    </section>
+
+    <section id="app-view" class="hidden">
+      <div class="welcome-row">
+        <div>
+          <p class="eyebrow">ÁREA DO UTILIZADOR</p>
+          <h1>Dashboard</h1>
+          <p class="muted">Escolhe uma modalidade para consultar as análises publicadas.</p>
+        </div>
+        <button id="admin-open" class="button button-outline hidden">Abrir backoffice</button>
+      </div>
+      <div class="sport-grid">
+        <button class="sport-card" data-sport="Futebol">
+          <span class="sport-icon">⚽</span><span><strong>Futebol</strong><small>Jogos, mercados e análises</small></span><span class="arrow">↗</span>
+        </button>
+        <button class="sport-card" data-sport="Ténis">
+          <span class="sport-icon">🎾</span><span><strong>Ténis</strong><small>Encontros e análises</small></span><span class="arrow">↗</span>
+        </button>
+      </div>
+      <section id="picks-section" class="picks-section hidden">
+        <div class="section-heading">
+          <div><p class="eyebrow" id="picks-eyebrow">PROGNÓSTICOS</p><h2 id="picks-title">Futebol</h2></div>
+          <button id="back-dashboard" class="button button-quiet">← Dashboard</button>
+        </div>
+        <div id="picks-list" class="picks-list"></div>
+      </section>
+      <section id="admin-view" class="admin-view hidden">
+        <div class="section-heading"><div><p class="eyebrow">GESTÃO</p><h2>Backoffice</h2></div><button id="admin-close" class="button button-quiet">Voltar à dashboard</button></div>
+        <div class="admin-grid">
+          <form id="pick-form" class="panel">
+            <h3 id="form-title">Novo prognóstico</h3>
+            <input id="pick-id" type="hidden">
+            <label for="pick-sport">Modalidade</label>
+            <select id="pick-sport"><option>Futebol</option><option>Ténis</option></select>
+            <label for="pick-event">Jogo / encontro</label>
+            <input id="pick-event" maxlength="140" placeholder="Ex.: Equipa A vs Equipa B" required>
+            <label for="pick-competition">Competição</label>
+            <input id="pick-competition" maxlength="140" placeholder="Ex.: Liga / torneio">
+            <div class="two-fields">
+              <div><label for="pick-market">Mercado</label><input id="pick-market" maxlength="100" placeholder="Ex.: Ambas marcam" required></div>
+              <div><label for="pick-odds">Odd (opcional)</label><input id="pick-odds" type="number" min="1.01" step="0.01" placeholder="1.85"></div>
+            </div>
+            <label for="pick-analysis">Análise</label>
+            <textarea id="pick-analysis" rows="5" maxlength="5000" placeholder="Explica os fatores que sustentam a análise…" required></textarea>
+            <label for="pick-start">Data e hora do evento</label>
+            <input id="pick-start" type="datetime-local">
+            <div class="form-actions"><button class="button button-primary" type="submit">Guardar rascunho</button><button id="publish-btn" class="button button-outline" type="button">Publicar</button></div>
+            <p id="admin-message" class="form-message" aria-live="polite"></p>
+          </form>
+          <div class="panel">
+            <h3>Os teus prognósticos</h3>
+            <p class="muted small">Edita rascunhos ou retira uma publicação.</p>
+            <div id="admin-picks" class="admin-picks"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer><span>Jogo em Análise</span><span>Conteúdo informativo · Joga com responsabilidade</span></footer>
+  <script src="/app.js"></script>
+</body>
+</html>
